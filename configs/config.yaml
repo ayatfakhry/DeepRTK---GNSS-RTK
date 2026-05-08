@@ -1,0 +1,63 @@
+# ============================================================
+#  DeepRTK Configuration File
+#  All hyperparameters, paths, and training settings live here.
+# ============================================================
+
+project:
+  name: "DeepRTK"
+  version: "1.0.0"
+  seed: 42
+
+# ── Data ─────────────────────────────────────────────────────
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  augmented_dir: "data/augmented"
+  sequence_length: 50          # time-steps fed to the model
+  train_split: 0.70
+  val_split:   0.15
+  test_split:  0.15
+  constellations: ["GPS", "Galileo", "BeiDou", "GLONASS"]
+
+# ── Augmentation ─────────────────────────────────────────────
+augmentation:
+  multipath_prob: 0.40         # probability of adding multipath per sample
+  multipath_amplitude: 3.0     # metres
+  noise_std: 0.05              # carrier-phase noise (m)
+  ionosphere_scale: 1.5        # scale factor on iono delay
+  troposphere_scale: 1.2
+  dropout_prob: 0.10           # satellite signal dropout
+  urban_canyon_prob: 0.30
+
+# ── Model ────────────────────────────────────────────────────
+model:
+  type: "TransformerRTK"       # TransformerRTK | LSTMResidual
+  input_dim: 16                # features per epoch
+  d_model: 128
+  nhead: 8
+  num_encoder_layers: 4
+  dim_feedforward: 256
+  dropout: 0.10
+  output_dim: 3                # ΔE, ΔN, ΔU corrections (metres)
+
+# ── Training ─────────────────────────────────────────────────
+training:
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  patience: 15                 # early-stopping patience
+  scheduler: "cosine"          # cosine | step | plateau
+  grad_clip: 1.0
+  device: "auto"               # auto | cpu | cuda
+
+# ── Evaluation ───────────────────────────────────────────────
+evaluation:
+  metrics: ["RMSE", "MAE", "CEP50", "CEP95", "R2"]
+  output_dir: "evaluation/results"
+
+# ── Paths ────────────────────────────────────────────────────
+paths:
+  checkpoints: "models/checkpoints"
+  logs: "models/logs"
+  figures: "visualization/figures"
